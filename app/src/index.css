@@ -1,0 +1,2132 @@
+/* Hallmark · built: 2026-12-18 · shape: app screen · genre: playful · theme: Ridhi section colours, Astryx base (by request)
+ * critique: soft light blocks with a thin edge and calm icons on a faintly tinted page; each section owns one colour and one block-print motif, so the colour says where you are
+ * signature: the bento blocks with their faint block-print motifs · v2.0.0
+ */
+/* Hallmark · waive 26b · no control here is ever disabled · the tiles and phone bar always work */
+/* Astryx gives fonts, spacing and the frame's colours through its theme (src/themes/ridhi);
+ * this file adds what Astryx has no part for: Ridhi's section colours, the bento grids,
+ * the block-print motifs, the 3D touches and the phone's bottom bar. */
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+/* Ridhi's section colours: each section has a soft light ground,
+ * a second light tone its gentle gradient runs into, and a calm ink for icons, lines and buttons (Ravi, 24 Dec:
+ * colour in the system, but "soft colours", not bold ones); light and dark.
+ * The inks keep at least 4.5:1 against their own ground so text and icons stay readable. */
+:root {
+  --erp-home-soft: light-dark(#E6E7FB, #24233A);
+  --erp-home-soft-2: light-dark(#F1EBFA, #2B2436);
+  --erp-home-ink: light-dark(#4D55B5, #AEB4FF);
+  --erp-corporate-soft: light-dark(#FBE9DD, #33271F);
+  --erp-corporate-soft-2: light-dark(#FCF1E1, #352D20);
+  --erp-corporate-ink: light-dark(#9E4D29, #FFB088);
+  --erp-production-soft: light-dark(#EDE5FA, #2A2437);
+  --erp-production-soft-2: light-dark(#F5EAFA, #30253A);
+  --erp-production-ink: light-dark(#6B4DA8, #CBB0FF);
+  --erp-shipping-soft: light-dark(#E0EDFA, #1E2A36);
+  --erp-shipping-soft-2: light-dark(#E4F4F5, #1D3033);
+  --erp-shipping-ink: light-dark(#33668F, #8CC4FF);
+  --erp-store-soft: light-dark(#DFF1E6, #1E2E26);
+  --erp-store-soft-2: light-dark(#EBF5E1, #263022);
+  --erp-store-ink: light-dark(#2F7052, #7EDBA6);
+  --erp-masters-soft: light-dark(#FAF1D3, #322C1C);
+  --erp-masters-soft-2: light-dark(#FBECDB, #352B20);
+  --erp-masters-ink: light-dark(#7C5E1C, #F5CB55);
+  --erp-mis-soft: light-dark(#FAE4EC, #352229);
+  --erp-mis-soft-2: light-dark(#FBECE8, #36262A);
+  --erp-mis-ink: light-dark(#9C4569, #FF9EC4);
+  --erp-disc: light-dark(#FFFFFF, #18181C);
+  /* how strongly the page glow shows: a hint of colour, never a wash */
+  --erp-glow-strength: 55%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+.erp-palette {
+  display: contents;
+}
+
+/* The page glows in the open section's colours (Home: peach, yellow and mint), and the glow drifts slowly,
+ * like the glowing hero in Ravi's reference video. The three glow centres are animated custom properties. */
+@property --erp-g1x { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --erp-g1y { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --erp-g2x { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --erp-g3x { syntax: '<percentage>'; inherits: false; initial-value: 40%; }
+
+@keyframes erp-drift {
+  0% { --erp-g1x: 0%; --erp-g1y: 0%; --erp-g2x: 100%; --erp-g3x: 20%; }
+  50% { --erp-g1x: 35%; --erp-g1y: 25%; --erp-g2x: 65%; --erp-g3x: 75%; }
+  100% { --erp-g1x: 10%; --erp-g1y: 50%; --erp-g2x: 90%; --erp-g3x: 45%; }
+}
+
+.astryx-layout-content {
+  background-image:
+    radial-gradient(55% 50% at var(--erp-g1x) var(--erp-g1y), color-mix(in srgb, var(--erp-glow, var(--erp-corporate-soft)) var(--erp-glow-strength), transparent), transparent 70%),
+    radial-gradient(45% 45% at var(--erp-g2x) 5%, color-mix(in srgb, var(--erp-glow-2, var(--erp-masters-soft)) var(--erp-glow-strength), transparent), transparent 70%),
+    radial-gradient(40% 40% at var(--erp-g3x) 100%, color-mix(in srgb, var(--erp-glow-3, var(--erp-store-soft)) var(--erp-glow-strength), transparent), transparent 70%);
+  background-attachment: local;
+  animation: erp-drift 40s ease-in-out infinite alternate;
+}
+
+.erp-tab-icon {
+  display: inline-flex;
+}
+
+/* The bento grids: blocks of different sizes on one grid, as in Ravi's reference video. */
+.erp-bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, auto);
+  gap: 16px;
+  /* the depth the blocks lift through as they arrive (motion.ts) */
+  perspective: 1200px;
+}
+
+.erp-bento-home {
+  grid-template-areas:
+    'title title production production'
+    'corporate shipping production production'
+    'corporate store masters mis';
+}
+
+.erp-bento-section {
+  grid-template-areas:
+    'hero hero drawing drawing'
+    'slot1 slot2 drawing drawing'
+    'slot3 slot3 slot3 slot4';
+}
+
+@media (max-width: 640px) {
+  .erp-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .erp-bento-home {
+    grid-template-areas:
+      'title title'
+      'production production'
+      'corporate shipping'
+      'store masters'
+      'mis mis';
+  }
+  .erp-bento-section {
+    grid-template-areas:
+      'hero hero'
+      'drawing drawing'
+      'slot1 slot2'
+      'slot3 slot3'
+      'slot4 slot4';
+  }
+}
+
+.erp-tile {
+  position: relative;
+  min-width: 0;
+  border-radius: 24px;
+}
+
+.erp-tile-face {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--tile-ink) 12%, transparent);
+  background: linear-gradient(135deg, var(--tile-soft), var(--tile-soft-2, var(--tile-soft)));
+  color: var(--color-text-primary);
+  transition: box-shadow var(--duration-medium) var(--ease-move);
+}
+
+/* Magnetic blocks: under the mouse a block lifts and glows in its own colour (TiltCard.tsx does the lean). */
+@media (hover: hover) {
+  .erp-tile:hover .erp-tile-face {
+    --lift: -6px;
+    box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tile-ink) 45%, transparent);
+  }
+}
+
+/* The faint printed motif in each block's corner turns slowly all the time, and darkens a little under the mouse. */
+.erp-tile-motif {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 150px;
+  height: 150px;
+  color: var(--tile-ink, var(--color-accent));
+  opacity: 0.12;
+  pointer-events: none;
+  animation: erp-motif-turn 60s linear infinite;
+  transition: opacity var(--duration-medium) var(--ease-standard);
+}
+
+@keyframes erp-motif-turn {
+  to { rotate: 360deg; }
+}
+
+.erp-tile:hover .erp-tile-motif {
+  opacity: 0.2;
+}
+
+.erp-tile-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+}
+
+.erp-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-tile-text h1 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Words of a heading rise out of their own line (motion.ts moves .erp-word). */
+.erp-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.erp-word {
+  display: inline-block;
+}
+
+.erp-icon-disc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tile-ink, var(--color-accent)) 16%, var(--erp-disc));
+  color: var(--tile-ink, var(--color-accent));
+  /* follows the mouse a little (TiltCard.tsx sets the pull) */
+  translate: var(--pull-x, 0) var(--pull-y, 0);
+  transition: translate var(--duration-medium) var(--ease-move), scale var(--duration-fast) var(--ease-standard);
+}
+
+/* A Home block is one big button that opens its section. */
+.erp-tile-open {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.erp-tile-open .erp-icon-disc {
+  margin-bottom: auto;
+}
+
+.erp-tile-open:active .erp-icon-disc {
+  scale: 0.94;
+}
+
+.erp-tile-open:focus-visible {
+  outline: 2px solid var(--tile-ink);
+  outline-offset: 8px;
+  border-radius: 16px;
+}
+
+.erp-tile-name {
+  margin-top: 24px;
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.erp-tile-about {
+  color: var(--color-text-secondary);
+  max-width: 32ch;
+}
+
+/* The drawing block is white, so the line drawing reads clearly beside the colours. */
+.erp-tile-plain {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+}
+
+/* Empty blocks mark room for screens still to come: dashed, pale, and not clickable. */
+.erp-tile-slot {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 140px;
+  border: 1.5px dashed var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-muted) 45%, transparent);
+  --tile-ink: var(--color-accent);
+}
+
+.erp-tile-slot .erp-tile-motif {
+  opacity: 0.12;
+}
+
+.erp-slot-label {
+  position: relative;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* A block leans toward the mouse (TiltCard.tsx sets the two angles). */
+.erp-tilt {
+  transform: perspective(1400px) translateY(var(--lift, 0)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--duration-medium) var(--ease-move);
+  will-change: transform;
+}
+
+/* The logo: a rounded tile with a bold R in the open section's colour (LogoTile.tsx presses it in). */
+.erp-logo-tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 70%, var(--erp-disc)));
+  color: var(--color-on-accent);
+  font-size: 19px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+/* The R at the top right that opens the account menu. */
+.erp-account {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.erp-account:hover,
+.erp-account[aria-expanded='true'] {
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
+}
+
+.erp-account:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.erp-top-tabs {
+  display: contents;
+}
+
+/* Too narrow for one line, too wide for the phone's bottom bar: the account button stays beside the name and the tabs take the line
+ * below, where the bar would otherwise drop the button onto a third line (Ravi, 30 Dec). */
+@media (min-width: 641px) and (max-width: 960px) {
+  .astryx-top-nav > div:first-child {
+    display: contents;
+  }
+
+  .astryx-top-nav > div:last-child {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  .astryx-top-nav > div:first-child > div:has(> .erp-top-tabs) {
+    order: 2;
+    flex-basis: 100%;
+  }
+}
+
+/* A section tab's drop-down menu, laid out like the old ERP's: a heading row, then numbered groups side by side. */
+.erp-tab-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.erp-tab-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.erp-tab-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-accent-muted);
+}
+
+.erp-tab-menu-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.erp-tab-menu-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.erp-tab-menu-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.erp-tab-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.erp-tab-menu-group-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.erp-tab-menu-number {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-accent-muted);
+  color: var(--color-text-accent);
+  font-size: 12px;
+}
+
+.erp-tab-menu-screen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.erp-tab-menu-screen:hover {
+  background: var(--color-accent-muted);
+}
+
+.erp-tab-menu-screen:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.erp-tab-menu-screen-icon {
+  display: inline-flex;
+  color: var(--color-text-accent);
+}
+
+/* Settings: a title block over one empty space. */
+.erp-bento-settings {
+  grid-template-areas:
+    'hero hero hero hero'
+    'drawing drawing drawing drawing';
+}
+
+@media (max-width: 640px) {
+  .erp-bento-settings {
+    grid-template-areas:
+      'hero hero'
+      'drawing drawing';
+  }
+}
+
+/* Side forms reuse Astryx's layout parts; they stay plain white, without the page's drifting colour. */
+.astryx-drawer .astryx-layout-content {
+  background-image: none;
+  animation: none;
+}
+
+/* The front page of Masters (frontend/modules/masters/MastersFront.tsx): one search, a card per list, then the jobs waiting. */
+.erp-masters {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.erp-front-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+}
+
+.erp-front-search {
+  flex: 1 1 280px;
+  max-width: 640px;
+}
+
+.erp-front-lists {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* six cards in one row leave no room for their buttons on an ordinary screen */
+@media (max-width: 1500px) {
+  .erp-front-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.erp-front-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--tile-soft), var(--tile-soft-2));
+}
+
+.erp-front-card .erp-tile-motif {
+  width: 104px;
+  height: 104px;
+  right: -24px;
+  bottom: -24px;
+}
+
+/* the whole card opens its list; only the foot's own buttons stand above that */
+.erp-front-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tile-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.erp-front-open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  content: '';
+}
+
+.erp-front-open:focus-visible::after {
+  outline: 2px solid var(--tile-ink);
+  outline-offset: -3px;
+}
+
+.erp-front-name {
+  margin-top: 8px;
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.erp-front-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.erp-front-foot > * {
+  position: relative;
+  z-index: 1;
+}
+
+.erp-front-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* two columns that fill up from the top, so a short list leaves no hole beside a long one */
+.erp-job-lists {
+  columns: 2;
+  column-gap: 16px;
+}
+
+.erp-job-list {
+  overflow: hidden;
+  margin-block-end: 16px;
+  break-inside: avoid;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-background-card);
+}
+
+.erp-job-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--tile-soft);
+  color: var(--tile-ink);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.erp-job-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erp-job-list li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.erp-job-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.erp-job-list button:hover {
+  background: color-mix(in srgb, var(--tile-soft) 55%, transparent);
+}
+
+.erp-job-list button:focus-visible {
+  outline: 2px solid var(--tile-ink);
+  outline-offset: -2px;
+}
+
+.erp-job-list strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.erp-job-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tile-ink);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .erp-front-lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .erp-job-lists {
+    columns: 1;
+  }
+}
+
+/* ==== TICKED ROWS, CHANGES AND SPELLINGS ==== */
+
+.erp-ticked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--erp-shipping-soft);
+}
+
+.erp-ticked-work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.erp-change-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.erp-change-column > :not(button) {
+  width: 100%;
+}
+
+.erp-change-column p {
+  margin: 0;
+}
+
+.erp-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erp-lines li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-line-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.erp-line-words > span,
+.erp-line-words s {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.erp-line-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* a row changed on this PC carries a mark at its start */
+.erp-master-table tr[data-changed] > td:first-child {
+  box-shadow: inset 3px 0 0 var(--erp-store-ink);
+}
+
+.erp-recipe-unplaced {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--erp-masters-soft);
+}
+
+/* One master's own page: where it sits, its title block, the tools, then its table. */
+.erp-master-table-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* the search line of the SKU codes page: search on the left, the rest on the right */
+.erp-master-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.erp-master-tools > :first-child {
+  margin-inline-end: auto;
+}
+
+/* the one bar above a master's table: name and buttons, then search and filters */
+.erp-master-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 14px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--tile-soft), var(--tile-soft-2));
+}
+
+.erp-master-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the search takes whatever room the buttons leave */
+.erp-master-bar-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+/* the name of a group of columns above its first heading, and a line down the table where the group starts */
+.erp-master-table th {
+  padding-block-start: 28px;
+}
+
+/* drawn inside the cell: a real border leaves a gap beside the pinned columns that the moving ones show through */
+.erp-group-start:not([data-astryx-table-pinned]) {
+  box-shadow: inset 1px 0 0 var(--color-border);
+}
+
+th.erp-group-start::before {
+  content: attr(data-group);
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 12px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  color: var(--tone, var(--tile-ink));
+}
+
+/* the add/edit pop-up card: the list of parts on the left, the parts on the right */
+.erp-form-card {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.erp-form-parts {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.erp-form-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.erp-form-part {
+  padding-block: 20px;
+  scroll-margin-block-start: 8px;
+}
+
+.erp-form-part:first-child {
+  padding-block-start: 0;
+}
+
+.erp-form-part + .erp-form-part {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.erp-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+
+/* the shops in the SKU form: platforms down the side, brands across the top */
+.erp-platform-grid-wrap {
+  overflow-x: auto;
+}
+
+.erp-platform-grid {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.erp-platform-grid :is(th, td) {
+  padding: 4px 8px 4px 0;
+}
+
+.erp-platform-grid th {
+  font-weight: 500;
+  text-align: start;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* on a phone the card is one column and the list of parts is left out; the parts still scroll in order */
+@media (max-width: 720px) {
+  .erp-form-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-form-parts {
+    display: none;
+  }
+
+  .erp-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Bulk edit: the Excel-like sheet over the whole page. The sheet's own menus are drawn above it by the sheet. */
+.erp-bulk {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text-primary);
+  background-color: var(--color-background-surface);
+}
+
+.erp-bulk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-bulk-message {
+  flex: 1 1 200px;
+  color: var(--color-text-secondary);
+}
+
+/* the same yellow, orange and red the sheet paints its cells with, so they stay light in dark mode too */
+.erp-bulk-key {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #3B3200;
+  background-color: #FFF3B0;
+}
+
+.erp-bulk-key-doubt {
+  color: #4A2800;
+  background-color: #FFD8A8;
+}
+
+.erp-bulk-key-wrong {
+  color: #5C0F0F;
+  background-color: #FFC9C9;
+}
+
+/* the sheet is always a white page, like paper */
+.erp-bulk-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  color-scheme: light;
+}
+
+.erp-bulk-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.erp-bulk-changes th {
+  white-space: nowrap;
+}
+
+.erp-bulk-changes {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.erp-bulk-changes :is(th, td) {
+  padding: 7px 10px;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-bulk-changes th {
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.erp-bulk-problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erp-bulk-problems button {
+  flex: none;
+}
+
+.erp-bulk-problems li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-bulk-doubts {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid #F59E0B;
+  border-radius: 8px;
+}
+
+.erp-bulk-word-put {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.erp-bulk-word-put:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* on a phone the buttons go under the question */
+.erp-bulk-doubts li {
+  flex-wrap: wrap;
+}
+
+.erp-bulk-doubts li > span:first-child {
+  flex: 1 1 220px;
+}
+
+.erp-bulk-doubt-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* where a live master's rows came from, with its reload button */
+.erp-live-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* the platforms in the SKU master's Platforms column */
+.erp-presence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* "Where it is" in the SKU form: label on the left, figure on the right */
+.erp-where-it-is {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.erp-where-it-is dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.erp-where-it-is dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.erp-where-it-is dt {
+  color: var(--color-text-secondary);
+}
+
+.erp-where-it-is dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the SKU's main picture in the table: small, square, cloth shown whole */
+.erp-thumb {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--tile-soft, var(--color-background-muted));
+}
+
+.erp-thumb-empty {
+  border: 1px dashed var(--color-border);
+}
+
+/* a picture still on its way, or not there */
+.erp-picture-waiting {
+  display: block;
+  background: var(--color-background-muted);
+}
+
+/* the Pictures section of the SKU form */
+.erp-pictures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.erp-picture-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erp-picture {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.erp-picture img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--tile-soft, var(--color-background-muted));
+}
+
+.erp-picture-main {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+}
+
+.erp-picture-buttons {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.erp-picture-link {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.erp-picture-link > :first-child {
+  flex: 1;
+}
+
+/* a yes in a yes/no column: a small tick in the page's ink; a no stays empty */
+.erp-yes-tick {
+  display: inline-flex;
+  color: var(--tile-ink, var(--color-accent));
+}
+
+/* a SKU's accessories, one line each */
+.erp-accessories {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* what stops the accessories being saved, said under their lines */
+.erp-form-problem {
+  margin: 0;
+  color: var(--color-text-error);
+}
+
+/* set widths, so the Remove button at the end stays in view on a computer */
+.erp-accessory-grid {
+  table-layout: fixed;
+  min-width: 660px;
+}
+
+.erp-accessory-grid th:first-child {
+  width: 120px;
+}
+
+.erp-accessory-grid th:nth-child(4) {
+  width: 108px;
+}
+
+.erp-accessory-grid th:nth-child(5) {
+  width: 116px;
+}
+
+.erp-accessory-grid th:nth-child(6) {
+  width: 112px;
+}
+
+.erp-accessory-grid th:last-child {
+  width: 44px;
+}
+
+/* a cell that carries a warning beside its value, e.g. a bucket date with "Review due" */
+.erp-master-cell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* a quiet line beneath a cell's own words, such as since when a SKU is in its bucket */
+.erp-cell-line {
+  flex-basis: 100%;
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* the first column is the row's code (SKU, code, fabric); a code is read whole, never split at a hyphen */
+.erp-master-table td:first-child {
+  white-space: nowrap;
+}
+
+.erp-master-table th {
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+/* the Filters panel: Active / Inactive, the tick lists, then single ticks in small groups. The space round the
+ * inside keeps the keyboard's focus ring from being cut off. */
+.erp-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  margin: -5px 0 -5px -5px;
+  padding: 5px 8px 5px 5px;
+}
+
+.erp-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.erp-filter-group legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* a box reached with Tab scrolls clear of the foot, not behind it */
+.erp-filter-panel:has(.erp-filter-foot) {
+  scroll-padding-block-end: 60px;
+}
+
+/* the way out of the filters stays in view while the panel scrolls */
+.erp-filter-foot {
+  position: sticky;
+  bottom: -5px;
+  margin-block-end: -5px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-background-popover, var(--color-background-card));
+}
+
+/* the names line up two beside each other; a long choice is cut inside its box, never the box itself */
+.erp-filter-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.erp-filter-option {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.erp-filter-tick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.erp-filter-count {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.erp-master-table {
+  overflow: clip;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-background-card);
+}
+
+/* the table reaches for the page's edges, past this card's: the pinned first column then covered the start of the second (24 Dec) */
+.erp-master-table > .astryx-table-scroll-wrapper {
+  margin-inline: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .erp-front-lists {
+    gap: 12px;
+  }
+  .erp-front-card {
+    padding: 14px;
+  }
+  .erp-front-card .erp-tile-about {
+    display: none;
+  }
+  .erp-ticked-work {
+    margin-inline-start: 0;
+  }
+}
+
+/* The 3D fabric roll beside each section title (FabricRoll3D.tsx draws into it). */
+.erp-roll {
+  width: 168px;
+  height: 104px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .erp-roll {
+    width: 96px;
+    height: 64px;
+  }
+}
+
+/* The phone's bottom bar: six equal buttons, an icon over a short name, the chosen one on an indigo pill. */
+.erp-phone-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  background: var(--color-background-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.erp-phone-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.erp-phone-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 28px;
+  border-radius: 999px;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.erp-phone-tab-name {
+  font-size: 10px;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.erp-phone-tab[aria-current='page'] {
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.erp-phone-tab[aria-current='page'] .erp-phone-tab-icon {
+  background-color: var(--color-accent-muted);
+}
+
+.erp-phone-tab:active .erp-phone-tab-icon {
+  transform: scale(0.92);
+}
+
+.erp-phone-tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-layout-content,
+  .erp-tile-motif {
+    animation: none;
+  }
+  .erp-tile-motif,
+  .erp-icon-disc,
+  .erp-tile-face,
+  .erp-phone-tab-icon,
+  .erp-tilt {
+    transition: none;
+  }
+}
+
+/* SKU codes (24 Dec): the brand, the colour, its code and the Add button in one line, under each other on a phone */
+.erp-sku-codes-boxes {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(200px, 2fr) minmax(160px, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .erp-sku-codes-boxes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==== WORK SCREENS ==== */
+
+/* One master's table, in the manner of Astryx's own "table-filter" page (Ravi, 24 Dec: "use the plugins we have"): white
+ * paper with soft colour on what you press and on the groups of columns (Ravi, 24 Dec). App.tsx puts the class on. */
+.erp-work {
+  --erp-ink: light-dark(#17191C, #F1F2F3);
+  --erp-line: light-dark(#E6E7E9, #303236);
+  --erp-quiet: light-dark(#F5F5F6, #232528);
+  --erp-open-row: light-dark(#EFF4FB, #232E40);
+  --erp-action: light-dark(#3F66A8, #A3C0EE);
+  --erp-action-soft: light-dark(#EAF0F9, #222D40);
+  --color-text-primary: var(--erp-ink);
+  --color-text-secondary: light-dark(#62666C, #A6AAB0);
+  --color-border: var(--erp-line);
+  --color-accent: var(--erp-action);
+  --color-on-accent: light-dark(#FFFFFF, #0B1B3F);
+  --color-text-accent: var(--erp-action);
+  --color-icon-accent: var(--erp-action);
+  --color-accent-muted: var(--erp-action-soft);
+  --tile-soft: var(--erp-quiet);
+  --tile-soft-2: var(--erp-quiet);
+  --tile-ink: var(--erp-action);
+  --erp-disc: var(--erp-quiet);
+  --radius-element: 8px;
+  --radius-container: 12px;
+}
+
+.erp-work .astryx-layout-content {
+  background: var(--color-background-card);
+  animation: none;
+}
+
+/* a file's name in a heading may have no space to break at */
+.erp-work dialog .astryx-heading {
+  overflow-wrap: anywhere;
+}
+
+/* the add/edit card keeps its own white */
+.erp-work dialog .astryx-layout-content {
+  background: none;
+}
+
+.erp-work .erp-master-table-page {
+  gap: 12px;
+}
+
+.erp-work .erp-master-bar {
+  gap: 12px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.erp-work .erp-master-bar-search {
+  flex: 1 1 180px;
+  max-width: 300px;
+}
+
+@media (max-width: 640px) {
+  .erp-work .erp-master-bar-search {
+    max-width: none;
+  }
+}
+
+/* ==== FILTER BUTTONS ==== */
+
+.erp-tool {
+  border: 1px solid color-mix(in srgb, var(--tone) 34%, var(--color-background-card));
+  border-radius: 999px;
+  padding-inline: 5px 12px;
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--tone) 6%, var(--color-background-card));
+  font-weight: var(--font-weight-semibold);
+}
+
+.erp-tool:not(:has(.erp-tool-mark)):not(:has(svg)) {
+  padding-inline: 12px;
+}
+
+.erp-tool:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--color-background-card));
+}
+
+.erp-tool-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 18%, var(--color-background-card));
+}
+
+/* one that is narrowing the list is filled, so it is seen without being read */
+.erp-tool-in-use {
+  border-color: var(--tone);
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--color-background-card));
+}
+
+.erp-tool-in-use .erp-tool-mark {
+  color: light-dark(#FFFFFF, #18181C);
+  background: var(--tone);
+}
+
+/* ==== COLOURED BUTTONS ==== */
+
+/* each job has its own soft colour, so a hand finds it before the eye has read it; New SKU alone is filled */
+.erp-button-import { --job: light-dark(#28636F, #9AD0DB); }
+.erp-button-codes { --job: light-dark(#8F4A2B, #F0BC9C); }
+.erp-button-excel { --job: light-dark(#2F6B45, #A6DDB9); }
+
+.erp-button-import,
+.erp-button-codes,
+.erp-button-excel {
+  color: var(--job);
+  background: color-mix(in srgb, var(--job) 13%, var(--color-background-card));
+}
+
+.erp-button-import:hover:not(:disabled, [aria-disabled='true']),
+.erp-button-codes:hover:not(:disabled, [aria-disabled='true']),
+.erp-button-excel:hover:not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in srgb, var(--job) 22%, var(--color-background-card));
+}
+
+.erp-work .erp-icon-disc {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+/* ==== PAGE HEADER ==== */
+
+.erp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-header-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: -8px;
+}
+
+.erp-header-name h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.erp-header-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline: 2px 8px;
+  border-radius: 10px;
+  color: var(--erp-action);
+  background: color-mix(in srgb, var(--erp-action) 14%, var(--color-background-card));
+}
+
+.erp-header-middle {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.erp-name-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+
+/* its parts wrap one by one beside the name, so the coloured buttons keep to the first line */
+.erp-name-notes .erp-live-line {
+  display: contents;
+}
+
+.erp-live-source {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
+
+.erp-header-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* ==== TABLE AND SIDE PANEL ==== */
+
+.erp-master-work {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.erp-master-work > .erp-master-table {
+  flex: 1;
+  min-width: 0;
+}
+
+.erp-work .erp-master-table {
+  padding: 0;
+  border-radius: 12px;
+}
+
+.erp-work .erp-master-table th {
+  background: light-dark(#FAFAFB, #1F2124);
+}
+
+/* every heading of a group wears the group's colour, with a line on top */
+.erp-work .erp-master-table th[data-tone] {
+  background: color-mix(in srgb, var(--tone) 7%, var(--color-background-card));
+  box-shadow: inset 0 2px 0 var(--tone);
+}
+
+/* the line where a group starts runs through its heading too */
+.erp-work .erp-master-table th[data-tone].erp-group-start:not([data-astryx-table-pinned]) {
+  box-shadow: inset 0 2px 0 var(--tone), inset 1px 0 0 var(--color-border);
+}
+
+/* the group's name wears its colour as a small square, so a person 20 columns in still knows where they are */
+.erp-work th.erp-group-start::before {
+  inset-block-end: auto;
+  inset-inline-end: auto;
+  padding-inline-start: 14px;
+  color: var(--tone, var(--erp-ink));
+  background: linear-gradient(var(--tone, var(--erp-ink)), var(--tone, var(--erp-ink))) left center / 8px 8px no-repeat;
+}
+
+[data-tone='shipping'], .erp-tone-shipping { --tone: var(--erp-shipping-ink); }
+[data-tone='store'], .erp-tone-store { --tone: var(--erp-store-ink); }
+[data-tone='corporate'], .erp-tone-corporate { --tone: var(--erp-corporate-ink); }
+[data-tone='masters'], .erp-tone-masters { --tone: var(--erp-masters-ink); }
+[data-tone='production'], .erp-tone-production { --tone: var(--erp-production-ink); }
+.erp-tone-mis { --tone: var(--erp-mis-ink); }
+
+.erp-work .erp-master-work tbody tr {
+  cursor: pointer;
+}
+
+.erp-work .erp-master-table tr[data-open] > td {
+  background: var(--erp-open-row);
+}
+
+.erp-work .erp-master-table tr[data-open] > td:first-child {
+  background: linear-gradient(var(--erp-action), var(--erp-action)) left / 4px 100% no-repeat, var(--erp-open-row);
+}
+
+/* covers the hair of space the browser leaves beside a pinned column, where the moving ones showed through */
+.erp-work .erp-master-table td[data-astryx-table-pinned] {
+  box-shadow: -1px 0 0 var(--color-background-card);
+}
+
+.erp-work .erp-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+}
+
+.erp-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 clamp(300px, 27vw, 420px);
+  flex-direction: column;
+  min-height: min(560px, calc(100dvh - 254px)); /* readable beside a list of two or three rows */
+  overflow: clip;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background-card);
+}
+
+.erp-panel:focus {
+  outline: none;
+}
+
+.erp-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 16px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-panel-code {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  /* the whole code on one line, the buttons going below it when the card is narrow (30 Dec: Delete squeezed it to a letter a line) */
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.erp-panel-top > :first-child {
+  margin-inline-end: auto;
+}
+
+/* the panel is as tall as the table and scrolls by itself */
+.erp-panel-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.erp-panel-body h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.erp-panel-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--erp-quiet);
+}
+
+.erp-panel-no-photo {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+}
+
+.erp-panel-thumbs,
+.erp-panel-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.erp-panel-thumbs {
+  margin-block-start: 8px;
+}
+
+.erp-panel-thumbs button {
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.erp-panel-thumbs img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+
+.erp-panel-thumbs button[aria-pressed='true'] {
+  outline: 2px solid var(--erp-action);
+  outline-offset: 1px;
+}
+
+.erp-panel-sizes button {
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.erp-panel-sizes button:hover {
+  border-color: var(--erp-ink);
+}
+
+.erp-panel-sizes button[aria-pressed='true'] {
+  border-color: var(--erp-action);
+  color: var(--color-on-accent);
+  background: var(--erp-action);
+}
+
+.erp-panel-sizes button:focus-visible,
+.erp-panel-thumbs button:focus-visible,
+.erp-code:focus-visible {
+  outline: 2px solid var(--erp-shipping-ink);
+  outline-offset: 2px;
+}
+
+.erp-panel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.erp-panel-body > .erp-panel-group:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.erp-panel-top > button {
+  flex-shrink: 0;
+}
+
+.erp-panel-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.erp-panel-group[data-tone] h3::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--tone);
+}
+
+.erp-panel-blanks {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: light-dark(#7A4A12, #EBC08A);
+  background: light-dark(#FDF5E8, #35291A);
+}
+
+/* in a short window the table runs its full length, so the panel follows the page and Edit stays in view */
+@media (min-width: 961px) and (max-height: 619px) {
+  .erp-panel {
+    position: sticky;
+    inset-block-start: 8px;
+    align-self: flex-start;
+    height: calc(100dvh - 90px);
+  }
+}
+
+@media (max-width: 960px) {
+  .erp-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: min(400px, 100vw);
+    border-radius: 0;
+    box-shadow: -12px 0 32px #0000002E;
+  }
+}
+
+/* ==== PRODUCTS WITHOUT A RECIPE ==== */
+
+.erp-recipe-gaps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.erp-recipe-gaps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erp-recipe-gaps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.erp-recipe-gap-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.erp-recipe-gap-name > span,
+.erp-recipe-gap-count {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.erp-recipe-gap-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==== PLATFORM, BRAND AND CODE MARKS ==== */
+
+[data-platform] { --mark: light-dark(#475569, #A4ABB3); }
+[data-platform='Amazon'] { --mark: light-dark(#8A4F22, #FFB861); }
+[data-platform='Shopify'] { --mark: light-dark(#46682F, #A9DE74); }
+[data-platform='Etsy'] { --mark: light-dark(#9A4530, #FF9F80); }
+[data-platform='Custom'] { --mark: light-dark(#6B4DA8, #CBB0FF); }
+
+.erp-platform-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--mark);
+  background: color-mix(in srgb, var(--mark) 12%, transparent);
+}
+
+.erp-code {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.erp-code:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.erp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.erp-brand::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: light-dark(#A4ABB3, #7A848E);
+}
+
+.erp-brand[data-brand='Ridhi']::before { background: var(--erp-shipping-ink); }
+.erp-brand[data-brand='CPC']::before { background: var(--erp-corporate-ink); }
+.erp-brand[data-brand='Whimsicalflow']::before { background: var(--erp-store-ink); }
+
+/* the table scrolls inside its own frame: the headings and the sideways scroll bar stay in reach on a long page of rows */
+@media (min-width: 721px) and (min-height: 620px) {
+  .erp-work .erp-master-table > .astryx-table-scroll-wrapper {
+    max-height: calc(100dvh - 254px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  /* the SKU codes page has its boxes above the table too */
+  .erp-work .erp-sku-codes-boxes ~ .erp-master-table > .astryx-table-scroll-wrapper {
+    max-height: calc(100dvh - 350px);
+  }
+
+  .erp-work .erp-master-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  /* a group's name may run on over the next heading */
+  .erp-work .erp-master-table thead th.erp-group-start {
+    z-index: 3;
+  }
+
+  .erp-work .erp-master-table thead th[data-astryx-table-pinned] {
+    z-index: 4;
+  }
+}
+
+/* A drop-down with the box for another word beneath it (shared/card/PickOrType.tsx). */
+.erp-pick-or-type {
+  display: grid;
+  gap: 6px;
+}
+
+/* The types and sizes of an accessory, each by itself. */
+.erp-word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.erp-word-chips > span {
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: light-dark(#F1EDFA, #322B42);
+  color: light-dark(#4F3A86, #D6C6FF);
+}
+
+/* The company's own details above its shops (company/CompanyCard.tsx). */
+.erp-company-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.erp-company-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.erp-company-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+}
+
+.erp-company-part {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--erp-quiet);
+}
+
+.erp-company-part dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.erp-company-part dl > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.erp-company-part :is(dt, .erp-company-blank) {
+  color: var(--color-text-secondary);
+}
+
+.erp-company-part dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.erp-company-links {
+  display: grid;
+  gap: 4px;
+}
+
+/* The name and buttons of a list that stands below a card of the page. */
+.erp-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* The heading over a department or platform: its name, then how many it has. */
+.erp-group-name {
+  font-weight: 600;
+}
+
+.erp-group-name > span {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.erp-web-link {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
+/* a SKU action's preview: scrolls on its own, so the window's buttons stay in reach */
+.erp-action-table { max-height: 50vh; overflow: auto; }
+.erp-action-table table { border-collapse: collapse; white-space: nowrap; }
+.erp-action-table th, .erp-action-table td { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--color-border); }
+.erp-action-table th { position: sticky; top: 0; background: var(--color-background-surface); }

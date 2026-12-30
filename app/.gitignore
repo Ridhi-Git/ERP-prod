@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dist-erp
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# private copies of live lists (vendor phones, GSTIN, PAN): never shared
+private-data
+
+# the copy behind the shareable link, made anew each time
+dist-shared
+html-page
+
+# private settings (database address and public key): never shared
+.env.local
