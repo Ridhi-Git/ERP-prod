@@ -1,0 +1,67 @@
+# Checks every branch, and publishes Staging on GitHub Pages (Umesh, 31 Dec).
+# Work moves qa-u or qa-k -> staging -> main.
+name: Checks and Staging site
+
+on:
+  push:
+    branches: [main, staging, qa-u, qa-k]
+  pull_request:
+    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Two test files read the bulk-edit sheet from C:\AMAZON on the office PC, which GitHub does not have.
+      - name: Tests
+        run: find tests -name '*.test.ts' ! -name bulk-tables.test.ts ! -name sheet-and-codes.test.ts -print0 | xargs -0 node --experimental-strip-types --test
+      - name: Build the site
+        run: npm run build
+      - name: Build the ERP pages
+        run: npm run erp-build
+
+  staging-site:
+    if: github.ref == 'refs/heads/staging' && github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: staging-site
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # The database address and public key are repository variables, never written in the code.
+      - name: Build for GitHub Pages
+        run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
