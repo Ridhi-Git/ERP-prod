@@ -1,6 +1,9 @@
 # Database
 
-Everything that reads or keeps data, one folder per module. Nothing here writes to the ERP.
+Everything that reads or keeps data, one folder per module.
+
+**Inside the current ERP, saving here writes to the ERP.** It goes through `erpHost.ts`, under the person's ERP rights.
+On its own, the site writes nothing to the ERP: it only reads, and keeps typed changes in the browser.
 
 | File in `masters/` | What it does |
 |---|---|
