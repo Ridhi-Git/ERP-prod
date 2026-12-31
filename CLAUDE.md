@@ -1,8 +1,8 @@
 # ERP 2.0 — working rules
-A new ERP view, built from scratch. The site is in `app/`; only the Masters tab has working screens so far.
+A new ERP view, built from scratch. The site is split into `frontend/`, `backend/`, `database/` and `hosting/`; only the Masters tab has working screens so far.
 
 ## Where files go (Ravi, 25 Dec)
-Read `app/README.md` before adding a file. In short: screens in `app/frontend/modules/<module>/<tab>/`, reading and keeping data in `app/database/<module>/`, server code in `app/backend/`, phone-only pieces in `app/mobile/`, whole-site locks in `app/security/`, tests in the matching `app/tests/` folder. Never add screens to `app/src/`.
+Read `README.md` before adding a file. In short: screens in `frontend/modules/<module>/<tab>/`, reading and keeping data in `database/<module>/`, server code in `backend/`, phone-only pieces in `frontend/mobile/`, whole-site locks in `security/`, tests in the matching `tests/` folder. Build and publish scripts in `hosting/`. Never add screens to `frontend/start/`.
 
 ## The 95% rule
 Make no change until you are 95% sure what to build. Until then, ask follow-up questions, one round at a time.
